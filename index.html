@@ -96,7 +96,22 @@ input:disabled,select:disabled{background:var(--paper);color:var(--ink-soft);}
 .btn-primary:hover{background:#2b3a5c;}
 .btn-small{padding:6px 10px;font-size:12px;border:1px solid var(--paper-line);background:#fff;border-radius:4px;cursor:pointer;color:var(--ink-soft);}
 .btn-small:hover{border-color:var(--ink);color:var(--ink);}
-.entry-row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px dotted var(--paper-line);gap:10px;}
+.entry-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:3px;align-items:baseline;padding:10px 0;border-bottom:1px dotted var(--paper-line);}
+.entry-row .er-desc{grid-column:1;grid-row:1;font-size:14px;min-width:0;overflow-wrap:anywhere;}
+.entry-row .er-amt{grid-column:2;grid-row:1;text-align:right;}
+.entry-row .er-meta{grid-column:1;grid-row:2;font-size:12px;color:var(--ink-soft);min-width:0;overflow-wrap:anywhere;}
+.entry-row .er-wallet{grid-column:2;grid-row:2;text-align:right;font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+.entry-row .er-foot{grid-column:1 / -1;grid-row:3;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:20px;}
+.entry-row .er-bals{font-size:11px;color:var(--ink-soft);line-height:1.6;min-width:0;}
+.entry-row .er-bals .entry-twd-note{display:inline;margin:0 0 0 8px;}
+.entry-row .er-actions{margin-left:auto;display:flex;gap:18px;}
+.entry-row .er-actions .edit,.entry-row .er-actions .del{margin-left:0;padding:2px 4px;}
+.list-month-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none;}
+.list-month-head::-webkit-details-marker{display:none;}
+.list-month-head .lm-title{font-size:14px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:8px;}
+.list-month-head .lm-sum{text-align:right;font-size:12px;line-height:1.5;}
+.list-month-head .lm-sum .lm-count{color:var(--ink-soft);font-size:11px;}
+.list-month-head .lm-inc{color:var(--stamp-green);} .list-month-head .lm-exp{color:var(--stamp-red);}
 .entry-row .meta{font-size:12px;color:var(--ink-soft);}
 .entry-row .desc{font-size:14px;flex:1;}
 .entry-row .amt{font-size:15px;font-weight:700;white-space:nowrap;}
@@ -1930,63 +1945,50 @@ function computeEntryTimelines(){
   });
   return result;
 }
-function balanceLine(label, tl){
-  if(!tl) return '';
-  return `<div class="entry-twd-note">${label}：${tl.before.toFixed(0)} → ${tl.after.toFixed(0)} ${currencyDisplayName(tl.currency)}</div>`;
-}
-
 // 紀錄頁：平常依「月份」收合成一疊一疊，點開某個月才會真的畫出那個月的明細（關掉就清掉），
 // 這樣不管累積幾年，畫面上的 DOM 量只跟「展開了幾個月」有關，不會跟總筆數成正比。
 // 有「篩選」（從統計頁點連結過來）或「搜尋」時，改成連貫的完整列表，方便一次看完符合條件的所有紀錄。
 let listSearch = '';
 let expandedListMonths = null; // null = 還沒初始化；第一次畫的時候預設展開最新的那個月
 
-function entryRowHtml(e, timelines){
+// 餘額變化：「前 → 後 貨幣」，放在每筆最下面左側；錢包名稱放在第二行右側的空白處。
+function balanceLine(prefix, tl){
+  if(!tl) return '';
+  const cur = tl.currency ? ' '+currencyDisplayName(tl.currency) : '';
+  return `<div class="mono">${prefix?prefix+' ':'餘額 '}${tl.before.toFixed(0)} → ${tl.after.toFixed(0)}${cur}</div>`;
+}
+function amtCurrency(code){ return code ? ' '+currencyDisplayName(code) : ''; }
+function entryRowHtml(e, timelines, short){
   const tl = timelines[e.id] || {};
+  // 在「月份區塊」裡，年份跟月份已經寫在標題上，每筆只留 月-日 時:分；連貫列表（搜尋／篩選）才顯示完整日期。
+  const dt = (short ? e.date.slice(5) : e.date) + (e.time ? ' '+e.time : '');
+  const actions = `<span class="er-actions"><span class="edit" data-id="${e.id}">編輯</span><span class="del" data-id="${e.id}">刪除</span></span>`;
   if(e.type==='calibration'){
     return `<div class="entry-row">
-      <div style="flex:1">
-        <div class="desc">${walletLabelWithIcon(e.walletType,e.walletSub)} 校正${e.note?' · '+e.note:''}</div>
-        <div class="meta">${e.date} ${e.time||''}</div>
-        ${balanceLine('校正後', tl.main)}
-      </div>
-      <div style="text-align:right">
-        <div class="amt mono" style="color:var(--ink-soft)">${e.delta>=0?'+':''}${(e.delta||0).toFixed(2)}</div>
-      </div>
-      <div class="row-actions"><span class="edit" data-id="${e.id}">編輯</span><span class="del" data-id="${e.id}">刪除</span></div>
+      <div class="er-desc">${walletLabelWithIcon(e.walletType,e.walletSub)} 校正</div>
+      <div class="er-amt amt mono" style="color:var(--ink-soft)">${e.delta>=0?'+':''}${(e.delta||0).toFixed(2)}${amtCurrency(e.currency)}</div>
+      <div class="er-meta">${dt}${e.note?' · '+e.note:''}</div>
+      <div class="er-foot"><div class="er-bals">${balanceLine('校正後', tl.main)}</div>${actions}</div>
     </div>`;
   }
   const twd = (typeof e.twdAmount==='number') ? e.twdAmount : toTWD(e.amount, e.currency);
   const twdNote = e.currency!=='TWD' ? `<span class="entry-twd-note">≈ ${twd.toFixed(0)} 新台幣</span>` : '';
   if(e.type==='transfer'){
     return `<div class="entry-row">
-      <div style="flex:1">
-        <div class="desc">${walletLabelWithIcon(e.fromType,e.fromSub)} → ${walletLabelWithIcon(e.toType,e.toSub)}</div>
-        <div class="meta">${e.date} ${e.time||''} · 轉帳${e.note?' · '+e.note:''}</div>
-        ${balanceLine(walletLabelWithIcon(e.fromType,e.fromSub), tl.from)}
-        ${balanceLine(walletLabelWithIcon(e.toType,e.toSub), tl.to)}
-      </div>
-      <div style="text-align:right">
-        <div class="amt transfer mono">${e.amount} ${currencyDisplayName(e.currency)}</div>
-        ${twdNote}
-      </div>
-      <div class="row-actions"><span class="edit" data-id="${e.id}">編輯</span><span class="del" data-id="${e.id}">刪除</span></div>
+      <div class="er-desc">${walletLabelWithIcon(e.fromType,e.fromSub)} → ${walletLabelWithIcon(e.toType,e.toSub)}</div>
+      <div class="er-amt amt transfer mono">${e.amount}${amtCurrency(e.currency)}</div>
+      <div class="er-meta">${dt} · 轉帳${e.note?' · '+e.note:''}</div>
+      <div class="er-foot"><div class="er-bals">${balanceLine('轉出', tl.from)}${balanceLine('轉入', tl.to)}${twdNote}</div>${actions}</div>
     </div>`;
   }
   return `<div class="entry-row">
-    <div style="flex:1">
-      <div class="desc">${categoryLabelWithIcon(e.categoryType,e.categorySub)}${e.location?' · '+e.location:''}</div>
-      <div class="meta">${e.date} ${e.time||''} · ${walletLabelWithIcon(e.walletType,e.walletSub)}${e.note?' · '+e.note:''}</div>
-      ${balanceLine(walletLabelWithIcon(e.walletType,e.walletSub), tl.main)}
-    </div>
-    <div style="text-align:right">
-      <div class="amt ${e.type} mono">${e.type==='expense'?'-':'+'}${e.amount} ${currencyDisplayName(e.currency)}</div>
-      ${twdNote}
-    </div>
-    <div class="row-actions"><span class="edit" data-id="${e.id}">編輯</span><span class="del" data-id="${e.id}">刪除</span></div>
+    <div class="er-desc">${categoryLabelWithIcon(e.categoryType,e.categorySub)}${e.location?' · '+e.location:''}</div>
+    <div class="er-amt amt ${e.type} mono">${e.type==='expense'?'-':'+'}${e.amount}${amtCurrency(e.currency)}</div>
+    <div class="er-meta">${dt}${e.note?' · '+e.note:''}</div>
+    <div class="er-wallet">${walletLabelWithIcon(e.walletType,e.walletSub)}</div>
+    <div class="er-foot"><div class="er-bals">${balanceLine('', tl.main)}${twdNote}</div>${actions}</div>
   </div>`;
 }
-
 function entryMatchesSearch(e, q){
   const hay = [e.note, e.location, e.categoryType, e.categorySub, e.walletType, e.walletSub,
     e.fromType, e.fromSub, e.toType, e.toSub, e.date, e.amount, e.currency, e.type==='calibration'?'校正':'', e.type==='transfer'?'轉帳':'']
@@ -2061,12 +2063,14 @@ function renderList(){
     });
     const open = expandedListMonths.has(ym);
     return `<details class="acc-block" data-month="${ym}"${open?' open':''}>
-      <summary class="acc-head">
-        <span class="acc-title"><span class="acc-arrow">▸</span>${monthLabel(ym)}</span>
-        <span class="acc-extra mono">${byMonth[ym].length} 筆</span>
-        <span class="acc-amt mono">收 ${inc.toFixed(0)}／支 ${exp.toFixed(0)}</span>
+      <summary class="list-month-head">
+        <span class="lm-title"><span class="acc-arrow">▸</span>${monthLabel(ym)}</span>
+        <span class="lm-sum mono">
+          <div><span class="lm-inc">收 ${inc.toFixed(0)}</span>　<span class="lm-exp">支 ${exp.toFixed(0)}</span></div>
+          <div class="lm-count">${byMonth[ym].length} 筆</div>
+        </span>
       </summary>
-      <div class="acc-body">${open ? byMonth[ym].map(e=>entryRowHtml(e, timelines)).join('') : ''}</div>
+      <div class="acc-body">${open ? byMonth[ym].map(e=>entryRowHtml(e, timelines, true)).join('') : ''}</div>
     </details>`;
   }).join('');
   wrap.querySelectorAll('details[data-month]').forEach(d=>{
@@ -2077,7 +2081,7 @@ function renderList(){
       if(d.open){
         expandedListMonths.add(ym);
         if(!body.innerHTML){
-          body.innerHTML = byMonth[ym].map(e=>entryRowHtml(e, timelines)).join('');
+          body.innerHTML = byMonth[ym].map(e=>entryRowHtml(e, timelines, true)).join('');
           bindEntryRowActions(body);
         }
       } else {
