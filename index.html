@@ -17,25 +17,27 @@
 *{box-sizing:border-box;}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh;}
 .mono{font-family:"JetBrains Mono","Courier New",monospace;font-variant-numeric:tabular-nums;}
-header{padding:28px 20px 18px;text-align:center;border-bottom:2px dashed var(--paper-line);position:relative;}
+header{padding:14px 20px 10px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;border-bottom:2px dashed var(--paper-line);position:relative;}
 header::before,header::after{content:"";position:absolute;top:0;bottom:0;width:14px;background-image:radial-gradient(circle,var(--paper) 4px,transparent 4.5px);background-size:14px 14px;background-position:0 -3px;}
 header::before{left:0;} header::after{right:0;}
 header h1{font-family:"Noto Serif TC",serif;font-size:26px;letter-spacing:4px;margin:0;}
 header p{margin:6px 0 0;font-size:12px;color:var(--ink-soft);letter-spacing:2px;}
-.topbar-panel{max-width:640px;margin:10px auto 0;padding:0 20px;}
-.reminder-bar{max-width:640px;margin:8px auto 0;padding:0 20px;text-align:center;font-size:11px;color:var(--ink-soft);}
+.topbar-panel{max-width:640px;margin:6px auto 0;padding:0 20px;}
+.reminder-bar{max-width:640px;margin:4px auto 0;padding:0 20px;text-align:center;font-size:11px;color:var(--ink-soft);}
 .reminder-bar-row{max-width:640px;margin:6px auto 0;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:10px;}
 .topbar-panel summary{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;color:var(--ink-soft);cursor:pointer;list-style:none;padding:4px 0;}
 .topbar-panel summary::-webkit-details-marker{display:none;}
 .topbar-body{background:var(--card);border:1px solid var(--paper-line);border-radius:6px;padding:14px;margin-top:6px;}
+#manualRefreshStatsBtn{background:none;border:1px solid var(--paper-line);border-radius:50%;width:28px;height:28px;padding:0;font-size:14px;line-height:1;cursor:pointer;flex:none;}
+#manualRefreshStatsBtn:active{transform:rotate(180deg);}
 .topbar-arrow{font-size:11px;color:var(--ink-soft);margin-left:2px;}
 #quickExportBtn{padding:2px 8px;border:1px solid var(--paper-line);border-radius:10px;background:#fff;font-size:11px;color:var(--ink-soft);cursor:pointer;}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--stamp-green);flex-shrink:0;}
 .dot.bad{background:var(--stamp-red);} .dot.busy{background:var(--gold);}
-nav{display:flex;justify-content:center;gap:0;max-width:640px;margin:16px auto 0;padding:0 20px;overflow-x:auto;}
+nav{display:flex;justify-content:center;gap:0;max-width:640px;margin:8px auto 0;padding:0 20px;overflow-x:auto;}
 nav button{flex:1;padding:10px 4px;background:none;border:none;font-family:"Noto Sans TC",sans-serif;font-size:13px;color:var(--ink-soft);border-bottom:2px solid transparent;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
 nav button.active{color:var(--ink);border-bottom-color:var(--gold);font-weight:700;}
-main{max-width:640px;margin:0 auto;padding:20px;}
+main{max-width:640px;margin:0 auto;padding:14px 20px 20px;}
 .card{background:var(--card);border:1px solid var(--paper-line);border-radius:6px;padding:18px;margin-bottom:16px;box-shadow:0 1px 0 var(--paper-line);}
 .card h2{font-family:"Noto Serif TC",serif;font-size:15px;margin:0 0 14px;letter-spacing:2px;color:var(--ink-soft);}
 .field{margin-bottom:12px;} .field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:4px;letter-spacing:1px;}
@@ -214,7 +216,7 @@ input:disabled,select:disabled{background:var(--paper);color:var(--ink-soft);}
 .splash-mini.left{transform:rotate(-10deg);}
 .splash-mini.right{transform:rotate(10deg);}
 #splashScreen .splash-sub{margin-top:18px;font-size:11px;letter-spacing:5px;color:var(--ink-soft);}
-.header-logo{width:36px;height:36px;border-radius:8px;display:block;margin:0 auto 8px;box-shadow:0 2px 6px rgba(29,42,68,0.15);}
+.header-logo{width:40px;height:40px;border-radius:9px;display:block;margin:0;flex:none;box-shadow:0 2px 6px rgba(29,42,68,0.15);}
 .theme-preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px;}
 .theme-preset-card{border:2px solid var(--paper-line);border-radius:8px;padding:10px;cursor:pointer;text-align:center;}
 .theme-preset-card.active{border-color:var(--gold);}
@@ -247,10 +249,17 @@ input:disabled,select:disabled{background:var(--paper);color:var(--ink-soft);}
 <header>
   <img src="icons/icon-192.png" class="header-logo" alt="狂記帳" onerror="this.style.display='none'">
   <h1>狂記帳</h1>
-  <p>PERSONAL LEDGER</p>
 </header>
 <div class="reminder-bar" id="lastExportHint2"></div>
-<div class="reminder-bar-row">
+<details class="topbar-panel">
+  <summary>
+    <span class="dot" id="statusDot"></span><span id="statusText">讀取中…</span>
+    <button id="quickExportBtn" title="匯出／分享備份" onclick="event.preventDefault();event.stopPropagation();exportData();">⇪ 匯出</button>
+    <span class="topbar-arrow">▾ 導入資料/備份</span>
+    <button id="manualRefreshStatsBtn" title="手動更新這頁統計（含資產／圖表／分類）" aria-label="手動更新統計" onclick="event.preventDefault();event.stopPropagation();">🔄</button>
+  </summary>
+  <div class="topbar-body">
+<div class="reminder-bar-row" style="margin:0 0 10px;padding:0;justify-content:flex-start;">
   <span class="hint" style="margin:0;">匯出提醒</span>
   <div class="chip-group" id="reminderDaysToggle">
     <button data-days="3">3天</button>
@@ -259,13 +268,6 @@ input:disabled,select:disabled{background:var(--paper);color:var(--ink-soft);}
     <button data-days="30">30天</button>
   </div>
 </div>
-<details class="topbar-panel">
-  <summary>
-    <span class="dot" id="statusDot"></span><span id="statusText">讀取中…</span>
-    <button id="quickExportBtn" title="匯出／分享備份" onclick="event.preventDefault();event.stopPropagation();exportData();">⇪ 匯出</button>
-    <span class="topbar-arrow">▾ 導入資料/備份</span>
-  </summary>
-  <div class="topbar-body">
     <p class="hint" style="margin-top:0">資料存在這台裝置裡，不會自動同步到其他裝置。要換裝置、或想留一份備份，請用「匯出」，到另一台裝置再「匯入」。</p>
     <button class="btn-small" id="exportBtn" style="width:100%;margin-bottom:10px;">匯出目前資料（分享／下載 JSON 檔）</button>
     <input type="file" id="importFile" accept="application/json" style="margin-bottom:10px;">
@@ -292,7 +294,6 @@ input:disabled,select:disabled{background:var(--paper);color:var(--ink-soft);}
 <main>
 
   <section id="tab-stats">
-    <button class="btn-small" id="manualRefreshStatsBtn" style="width:100%;margin-bottom:12px;">🔄 手動更新這頁統計（含資產／圖表／分類）</button>
     <div class="card daycount">
       <div class="lbl">持續記帳</div>
       <div class="num" id="dayCountNum">—</div>
@@ -308,16 +309,15 @@ input:disabled,select:disabled{background:var(--paper);color:var(--ink-soft);}
     </div>
 
     <div class="card">
-      <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
-        <span class="del-sub" id="prevMonthBtn" style="font-size:16px;">◀</span>
-        <input type="month" id="statsMonthInput" style="max-width:160px;text-align:center;">
-        <span class="del-sub" id="nextMonthBtn" style="font-size:16px;">▶</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <h2 id="statIncomeExpenseTitle" style="margin:0;white-space:nowrap;">收支</h2>
+        <div style="display:flex;align-items:center;gap:2px;">
+          <span class="del-sub" id="prevMonthBtn" style="font-size:18px;padding:6px 10px;cursor:pointer;">◀</span>
+          <input type="month" id="statsMonthInput" style="max-width:150px;text-align:center;">
+          <span class="del-sub" id="nextMonthBtn" style="font-size:18px;padding:6px 10px;cursor:pointer;">▶</span>
+        </div>
       </div>
-      <p class="hint" id="monthResetHint" style="display:none;"><span id="resetMonthBtn" style="text-decoration:underline;cursor:pointer;">回到本月</span></p>
-    </div>
-
-    <div class="card">
-      <h2 id="statIncomeExpenseTitle">本月收支</h2>
+      <p class="hint" id="monthResetHint" style="display:none;margin:0 0 6px;text-align:right;"><span id="resetMonthBtn" style="text-decoration:underline;cursor:pointer;">回到本月</span></p>
       <div class="stat-total">
         <div><span>收入</span><b class="mono" id="statIncome" style="color:var(--stamp-green)">0</b></div>
         <div><span>支出</span><b class="mono" id="statExpense" style="color:var(--stamp-red)">0</b></div>
@@ -2324,30 +2324,56 @@ function getBreakdownRange(){
   const endD = new Date(y, m, 0);
   return { start: ym+'-01', end: dateToLocalYMD(endD), label: monthLabel(ym) };
 }
+function shiftYMD(ymd, days){
+  const d = new Date(ymd+'T00:00:00'); d.setDate(d.getDate()+days); return dateToLocalYMD(d);
+}
+function shiftBreakdownPeriod(dir){
+  if(breakdownGranularity==='day') breakdownDay = shiftYMD(breakdownDay||todayLocal(), dir);
+  else if(breakdownGranularity==='week') breakdownWeekAnchor = shiftYMD(breakdownWeekAnchor||todayLocal(), dir*7);
+  else if(breakdownGranularity==='year') breakdownYear = String(Math.max(2000, Math.min(2100, parseInt(breakdownYear||new Date(todayLocal()+'T00:00:00').getFullYear(),10)+dir)));
+  else { shiftStatsMonth(dir); return; } // 月：跟隨整頁共用的月份，整頁一起換
+  renderBreakdown();
+}
 function renderBreakdownControls(){
   const ctrlEl = document.getElementById('breakdownControlsArea');
   if(!ctrlEl) return;
-  let extraHtml = '';
+  let pickerHtml = '';
   if(breakdownGranularity==='day'){
-    extraHtml = `<input type="date" id="breakdownDayInput" value="${breakdownDay||todayLocal()}" style="max-width:150px;margin-left:8px;">`;
+    pickerHtml = `<input type="date" id="breakdownDayInput" value="${breakdownDay||todayLocal()}" style="max-width:160px;text-align:center;">`;
   } else if(breakdownGranularity==='week'){
-    extraHtml = `<input type="date" id="breakdownWeekInput" value="${breakdownWeekAnchor||todayLocal()}" style="max-width:150px;margin-left:8px;">`;
+    const r = getBreakdownRange();
+    pickerHtml = `<input type="date" id="breakdownWeekInput" value="${breakdownWeekAnchor||todayLocal()}" style="max-width:160px;text-align:center;"><span class="hint" style="margin:0;white-space:nowrap;">${r.start.slice(5)}～${r.end.slice(5)}</span>`;
   } else if(breakdownGranularity==='year'){
-    extraHtml = `<input type="number" id="breakdownYearInput" value="${breakdownYear||new Date(todayLocal()+'T00:00:00').getFullYear()}" style="max-width:90px;margin-left:8px;" min="2000" max="2100">`;
+    pickerHtml = `<input type="number" id="breakdownYearInput" value="${breakdownYear||new Date(todayLocal()+'T00:00:00').getFullYear()}" style="max-width:100px;text-align:center;" min="2000" max="2100">`;
+  } else {
+    pickerHtml = `<input type="month" id="breakdownMonthInput" value="${getStatsMonth()}" style="max-width:160px;text-align:center;">`;
   }
+  const arrowStyle = 'font-size:20px;padding:6px 14px;cursor:pointer;user-select:none;';
   ctrlEl.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0;">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
       <div class="chip-group" id="breakdownGranToggle">
         <button data-gran="day" class="${breakdownGranularity==='day'?'on':''}">日</button>
         <button data-gran="week" class="${breakdownGranularity==='week'?'on':''}">週</button>
         <button data-gran="month" class="${breakdownGranularity==='month'?'on':''}">月</button>
         <button data-gran="year" class="${breakdownGranularity==='year'?'on':''}">年</button>
       </div>
-      ${extraHtml}
+      <div style="display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap;">
+        <span class="del-sub" id="breakdownPrevBtn" style="${arrowStyle}">◀</span>
+        ${pickerHtml}
+        <span class="del-sub" id="breakdownNextBtn" style="${arrowStyle}">▶</span>
+      </div>
     </div>`;
   document.querySelectorAll('#breakdownGranToggle button').forEach(btn=>{
     btn.onclick = ()=>{ breakdownGranularity = btn.dataset.gran; renderBreakdown(); };
   });
+  document.getElementById('breakdownPrevBtn').onclick = ()=> shiftBreakdownPeriod(-1);
+  document.getElementById('breakdownNextBtn').onclick = ()=> shiftBreakdownPeriod(1);
+  const monInp = document.getElementById('breakdownMonthInput');
+  if(monInp) monInp.onchange = (ev)=>{
+    const val = ev.target.value; if(!val) return;
+    selectedStatsMonth = (val===thisMonthLocal()) ? null : val;
+    renderStats();
+  };
   const dayInp = document.getElementById('breakdownDayInput');
   if(dayInp) dayInp.onchange = (ev)=>{ if(ev.target.value){ breakdownDay = ev.target.value; renderBreakdown(); } };
   const weekInp = document.getElementById('breakdownWeekInput');
@@ -3212,7 +3238,7 @@ function renderMonthSelector(){
   if(document.activeElement !== input) input.value = ym;
   const isCurrent = !selectedStatsMonth;
   document.getElementById('monthResetHint').style.display = isCurrent ? 'none' : 'block';
-  document.getElementById('statIncomeExpenseTitle').textContent = `${monthLabel(ym)} 收支`;
+  document.getElementById('statIncomeExpenseTitle').textContent = '收支';
 }
 function shiftStatsMonth(delta){
   const [y,m] = getStatsMonth().split('-').map(Number);
